@@ -57,7 +57,7 @@
     z-index:1000; transition:.35s;
   }
   header.scrolled{ padding:10px 22px; background:rgba(10,18,38,.55); }
-  .logo{ font-size:1.35rem; font-weight:800; letter-spacing:.5px; }
+  .logo{ font-size:1.35rem; font-weight:800; letter-spacing:.5px; cursor:pointer; user-select:none; }
   .logo span{ background:linear-gradient(90deg,#60a5fa,#38bdf8); -webkit-background-clip:text; background-clip:text; color:transparent; }
   nav{ display:flex; gap:6px; }
   nav a{ font-size:.9rem; color:var(--muted); padding:9px 16px; border-radius:12px; transition:.25s; font-weight:500; }
@@ -287,14 +287,123 @@
   }
   .float-wa:hover{ transform:scale(1.12) rotate(6deg); }
 
-  @media(max-width:900px){
-    .about{ grid-template-columns:1fr; }
+  .admin-fab{
+    position:fixed; bottom:22px; left:22px;
+    width:54px; height:54px; border-radius:50%;
+    display:none; align-items:center; justify-content:center;
+    font-size:1.4rem; color:#04121f; z-index:999;
+    background:linear-gradient(135deg,#ffe08a,#f0c040);
+    box-shadow:0 12px 30px rgba(240,192,64,.5), inset 0 1px 0 rgba(255,255,255,.6);
+    transition:.25s; cursor:pointer; border:none;
   }
+  .admin-fab:hover{ transform:scale(1.1) rotate(10deg); }
+  .admin-fab.show{ display:flex; }
+
+  .admin-panel{
+    position:fixed; top:0; right:-420px; width:min(420px, 92vw); height:100vh;
+    background:rgba(10,18,38,.92); border-left:1px solid var(--glass-border);
+    backdrop-filter:blur(24px) saturate(160%);
+    box-shadow:-10px 0 50px rgba(0,0,0,.6);
+    z-index:3000; transition:right .4s cubic-bezier(.16,1,.3,1);
+    display:flex; flex-direction:column;
+  }
+  .admin-panel.open{ right:0; }
+  .admin-head{
+    padding:20px 22px; border-bottom:1px solid var(--glass-border);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .admin-head h3{ font-size:1.1rem; font-weight:800; color:#f0c040; }
+  .admin-close{
+    width:36px; height:36px; border-radius:50%; border:none; cursor:pointer;
+    background:rgba(255,255,255,.1); color:#fff; font-size:1rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .admin-close:hover{ background:rgba(255,80,80,.4); }
+  .admin-tabs{
+    display:flex; gap:6px; padding:12px 22px; border-bottom:1px solid var(--glass-border);
+    overflow-x:auto; scrollbar-width:none;
+  }
+  .admin-tabs::-webkit-scrollbar{ display:none; }
+  .admin-tab{
+    padding:8px 14px; border-radius:10px; font-size:.82rem; font-weight:600;
+    background:rgba(255,255,255,.06); color:var(--muted); cursor:pointer; border:none;
+    white-space:nowrap; transition:.25s;
+  }
+  .admin-tab.active{ background:linear-gradient(135deg,#93c5fd,#60a5fa); color:#04121f; }
+  .admin-body{ flex:1; overflow-y:auto; padding:20px 22px; }
+  .admin-body::-webkit-scrollbar{ width:6px; }
+  .admin-body::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.2); border-radius:3px; }
+
+  .admin-field{ margin-bottom:16px; }
+  .admin-field label{
+    display:block; font-size:.78rem; font-weight:600; color:#93c5fd;
+    margin-bottom:6px; text-transform:uppercase; letter-spacing:.5px;
+  }
+  .admin-field input, .admin-field textarea{
+    width:100%; padding:10px 14px; border-radius:10px;
+    background:rgba(255,255,255,.08); border:1px solid var(--glass-border);
+    color:#fff; font-size:.9rem; font-family:inherit;
+    transition:.25s;
+  }
+  .admin-field input:focus, .admin-field textarea:focus{
+    outline:none; border-color:#60a5fa; background:rgba(255,255,255,.14);
+  }
+  .admin-field textarea{ min-height:70px; resize:vertical; }
+
+  .admin-btn{
+    width:100%; padding:12px; border-radius:12px; border:none; cursor:pointer;
+    font-weight:700; font-size:.9rem; margin-bottom:10px; transition:.25s;
+  }
+  .admin-btn.save{
+    background:linear-gradient(135deg,#93c5fd,#60a5fa); color:#04121f;
+    box-shadow:0 8px 20px rgba(96,165,250,.4);
+  }
+  .admin-btn.save:hover{ transform:translateY(-2px); box-shadow:0 12px 26px rgba(96,165,250,.55); }
+  .admin-btn.add{
+    background:linear-gradient(135deg,#2ee06f,#18b955); color:#fff;
+    box-shadow:0 8px 20px rgba(37,211,102,.4);
+  }
+  .admin-btn.add:hover{ transform:translateY(-2px); }
+  .admin-btn.danger{
+    background:rgba(255,80,80,.15); color:#ff8a8a;
+    border:1px solid rgba(255,80,80,.35);
+  }
+  .admin-btn.danger:hover{ background:rgba(255,80,80,.3); }
+
+  .admin-item{
+    padding:14px; border-radius:14px; margin-bottom:12px;
+    background:rgba(255,255,255,.06); border:1px solid var(--glass-border);
+  }
+  .admin-item h5{ font-size:.9rem; margin-bottom:8px; color:#93c5fd; }
+  .admin-item .del{
+    padding:6px 12px; border-radius:8px; font-size:.78rem;
+    background:rgba(255,80,80,.15); color:#ff8a8a; border:1px solid rgba(255,80,80,.35);
+    cursor:pointer;
+  }
+  .admin-item .del:hover{ background:rgba(255,80,80,.3); }
+
+  .admin-note{
+    padding:10px 14px; border-radius:10px; font-size:.78rem;
+    background:rgba(240,192,64,.12); border:1px solid rgba(240,192,64,.3);
+    color:#ffe08a; margin-bottom:16px;
+  }
+
+  .toast{
+    position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:rgba(37,211,102,.95); color:#fff; padding:12px 24px; border-radius:50px;
+    font-size:.88rem; font-weight:600; z-index:5000;
+    opacity:0; transition:.3s; pointer-events:none;
+    box-shadow:0 10px 30px rgba(37,211,102,.5);
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media(max-width:900px){ .about{ grid-template-columns:1fr; } }
   @media(max-width:700px){
     header{ flex-direction:column; gap:10px; top:10px; padding:12px 18px; }
     nav{ flex-wrap:wrap; justify-content:center; }
     nav a{ padding:7px 12px; font-size:.85rem; }
     .hero{ margin-top:140px; padding:80px 6% 70px; }
+    .admin-panel{ width:100vw; }
   }
 </style>
 </head>
@@ -306,7 +415,7 @@
 <div class="blob b3"></div>
 
 <header id="header">
-  <div class="logo">Central <span>Cushion</span></div>
+  <div class="logo" id="logoTrigger">Central <span>Cushion</span></div>
   <nav>
     <a href="#produk">Produk</a>
     <a href="#galeri">Galeri</a>
@@ -340,63 +449,7 @@
   </div>
   <div class="carousel-wrap reveal">
     <button class="carousel-btn prev" id="prevBtn" type="button" aria-label="Sebelumnya">‹</button>
-    <div class="carousel-track" id="track">
-
-      <div class="carousel-item">
-        <img src="https://lh3.googleusercontent.com/d/12rP8ydw6zTjrycsE9VQBv4AmJg6cEwvM" alt="Cushion Bot Vinyl Biru">
-        <div class="carousel-caption">
-          <h4>Cushion Bot (Vinyl Biru)</h4>
-          <p>Empuk, kalis air untuk kabin bot.</p>
-          <a class="wa-link" data-msg="Saya nak tanya Cushion Bot Biru" href="https://wa.me/601125278802?text=Saya%20nak%20tanya%20Cushion%20Bot%20Biru" target="_blank" rel="noopener">Tanya Harga</a>
-        </div>
-      </div>
-
-      <div class="carousel-item">
-        <img src="https://lh3.googleusercontent.com/d/1qAC3HpgfdvNfbM_eKK2jTlfpzrh1bdUA" alt="Bot Quilted Hitam">
-        <div class="carousel-caption">
-          <h4>Bot Quilted (Hitam)</h4>
-          <p>Jahitan diamond quilted premium.</p>
-          <a class="wa-link" data-msg="Saya nak tanya Bot Quilted" href="https://wa.me/601125278802?text=Saya%20nak%20tanya%20Bot%20Quilted" target="_blank" rel="noopener">Tanya Harga</a>
-        </div>
-      </div>
-
-      <div class="carousel-item">
-        <img src="https://lh3.googleusercontent.com/d/1q1_HLO-LDFIU4NFJ81s1TUr4lfT_6tAq" alt="Seat Cover Hitam">
-        <div class="carousel-caption">
-          <h4>Seat Cover (Hitam)</h4>
-          <p>Reka moden MPV & SUV.</p>
-          <a class="wa-link" data-msg="Saya nak tanya Seat Cover Hitam" href="https://wa.me/601125278802?text=Saya%20nak%20tanya%20Seat%20Cover%20Hitam" target="_blank" rel="noopener">Tanya Harga</a>
-        </div>
-      </div>
-
-      <div class="carousel-item">
-        <img src="https://lh3.googleusercontent.com/d/1uvjW2UDh5mupP8_xKvmSKI2o3n-BtMs4" alt="Seat Cover Hitam 2">
-        <div class="carousel-caption">
-          <h4>Seat Cover (Hitam 2)</h4>
-          <p>Jahitan quilted, selesa.</p>
-          <a class="wa-link" data-msg="Saya nak tanya Seat Cover Hitam 2" href="https://wa.me/601125278802?text=Saya%20nak%20tanya%20Seat%20Cover%20Hitam%202" target="_blank" rel="noopener">Tanya Harga</a>
-        </div>
-      </div>
-
-      <div class="carousel-item">
-        <img src="https://lh3.googleusercontent.com/d/14-vPBLhu8HADVwT_RiTnh9X9eNBaSIdL" alt="Seat Cover Coklat">
-        <div class="carousel-caption">
-          <h4>Seat Cover (Coklat)</h4>
-          <p>Kulit PVC jahitan quilted.</p>
-          <a class="wa-link" data-msg="Saya nak tanya Seat Cover Coklat" href="https://wa.me/601125278802?text=Saya%20nak%20tanya%20Seat%20Cover%20Coklat" target="_blank" rel="noopener">Tanya Harga</a>
-        </div>
-      </div>
-
-      <div class="carousel-item">
-        <img src="https://lh3.googleusercontent.com/d/14IPne7DyrGKjKXlP_TFlJDb2OpT2DYGA" alt="Langsir Kabin">
-        <div class="carousel-caption">
-          <h4>Langsir Kabin</h4>
-          <p>Langsir tebal custom.</p>
-          <a class="wa-link" data-msg="Saya nak tanya Langsir Kabin" href="https://wa.me/601125278802?text=Saya%20nak%20tanya%20Langsir%20Kabin" target="_blank" rel="noopener">Tanya Harga</a>
-        </div>
-      </div>
-
-    </div>
+    <div class="carousel-track" id="track"></div>
     <button class="carousel-btn next" id="nextBtn" type="button" aria-label="Seterusnya">›</button>
   </div>
 </section>
@@ -406,20 +459,7 @@
     <h3>Galeri Kerja Kami</h3>
     <p>Klik gambar untuk besarkan</p>
   </div>
-  <div class="gallery reveal" id="gallery">
-    <img src="https://lh3.googleusercontent.com/d/12rP8ydw6zTjrycsE9VQBv4AmJg6cEwvM" alt="Bot Vinyl Biru">
-    <img src="https://lh3.googleusercontent.com/d/1qAC3HpgfdvNfbM_eKK2jTlfpzrh1bdUA" alt="Bot Quilted Hitam">
-    <img src="https://lh3.googleusercontent.com/d/1q1_HLO-LDFIU4NFJ81s1TUr4lfT_6tAq" alt="Seat Cover Hitam">
-    <img src="https://lh3.googleusercontent.com/d/1uvjW2UDh5mupP8_xKvmSKI2o3n-BtMs4" alt="Seat Cover Hitam 2">
-    <img src="https://lh3.googleusercontent.com/d/14-vPBLhu8HADVwT_RiTnh9X9eNBaSIdL" alt="Seat Cover Coklat">
-    <img src="https://lh3.googleusercontent.com/d/14IPne7DyrGKjKXlP_TFlJDb2OpT2DYGA" alt="Langsir Kabin">
-    <img src="https://lh3.googleusercontent.com/d/1zHMkzXKTsgBZjtUMF0ISoB5Uah4lezAM" alt="Seat Cover Tan">
-    <img src="https://lh3.googleusercontent.com/d/1ymf7aAMUpHiqNpHwK6tiOXTLc9opa_CM" alt="Langsir 2">
-    <img src="https://lh3.googleusercontent.com/d/1-HWSONp0KIpyODSJZeQPQ7tu6-m7yj2I" alt="Seat Cover Tan 2">
-    <img src="https://lh3.googleusercontent.com/d/1KRa5txcN2ab9LBM3WH1R4CNibT9GnkV9" alt="Seat Cover Coklat 2">
-    <img src="https://lh3.googleusercontent.com/d/1ics8lZDzKb-bZkhRqpcNakFNHCKR21yF" alt="Seat Cover Hitam 3">
-    <img src="https://lh3.googleusercontent.com/d/1o8-yTdEV0LdWlZkpd9ob_3apLE1-tGqt" alt="Bot Vinyl Biru 2">
-  </div>
+  <div class="gallery reveal" id="gallery"></div>
 </section>
 
 <section id="testimoni">
@@ -478,20 +518,20 @@
     <div class="contact-card">
       <div class="ico">📍</div>
       <h5>Lokasi</h5>
-      <p>Blok E Lot 2B Tingkat Bawah, Bandar Leila, Central Cushion, Jalan Leila, Pusat Bandar Sandakan, 90009 Sandakan, Sabah</p>
+      <p id="contactAddr">Blok E Lot 2B Tingkat Bawah, Bandar Leila, Central Cushion, Jalan Leila, Pusat Bandar Sandakan, 90009 Sandakan, Sabah</p>
     </div>
     <div class="contact-card">
       <div class="ico">🕒</div>
       <h5>Waktu Operasi</h5>
-      <p>Setiap Hari<br>8:00 pagi – 4:00 petang</p>
+      <p id="contactHours">Setiap Hari<br>8:00 pagi – 4:00 petang</p>
     </div>
     <div class="contact-card">
       <div class="ico">📞</div>
       <h5>Telefon / WhatsApp</h5>
-      <p>011-2527 8802</p>
+      <p id="contactPhone">011-2527 8802</p>
     </div>
   </div>
-  <a class="btn btn-primary wa-link" data-msg="Saya nak tanya tentang Central Cushion" href="https://wa.me/601125278802?text=Saya%20nak%20tanya%20tentang%20Central%20Cushion" target="_blank" rel="noopener">💬 WhatsApp Sekarang</a>
+  <a class="btn btn-primary" href="https://wa.me/601125278802" target="_blank" rel="noopener">💬 WhatsApp Sekarang</a>
 </section>
 
 <footer>
@@ -499,7 +539,22 @@
   <p>Dibuat dengan ❤️ untuk pelanggan kami di Sandakan.</p>
 </footer>
 
-<a class="float-wa wa-link" data-msg="Saya nak tanya tentang Central Cushion" href="https://wa.me/601125278802?text=Saya%20nak%20tanya%20tentang%20Central%20Cushion" target="_blank" rel="noopener" title="WhatsApp">💬</a>
+<a class="float-wa" href="https://wa.me/601125278802" target="_blank" rel="noopener" title="WhatsApp">💬</a>
+
+<button class="admin-fab" id="adminFab" title="Panel Admin">⚙️</button>
+
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-head">
+    <h3>⚙️ Panel Admin</h3>
+    <button class="admin-close" id="adminClose">✕</button>
+  </div>
+  <div class="admin-tabs">
+    <button class="admin-tab active" data-tab="produk">Produk</button>
+    <button class="admin-tab" data-tab="galeri">Galeri</button>
+    <button class="admin-tab" data-tab="info">Info Kedai</button>
+  </div>
+  <div class="admin-body" id="adminBody"></div>
+</div>
 
 <div class="lightbox" id="lightbox">
   <button class="lb-close" id="lbClose" type="button" aria-label="Tutup">✕</button>
@@ -508,71 +563,142 @@
   <button class="lb-nav next" id="lbNext" type="button" aria-label="Seterusnya">›</button>
 </div>
 
+<div class="toast" id="toast">✓ Disimpan!</div>
+
 <script>
-  // ==== WHATSAPP LINKS — FORCE OPEN (lebih tahan sekatan) ====
-  function openWA(url){
-    // Cuba buka dalam tab baru; jika disekat, buka dalam tab sama
-    const w = window.open(url, '_blank');
-    if (!w || w.closed || typeof w.closed === 'undefined') {
-      window.location.href = url;
+  // ============================================
+  // 1. DATA AWAL
+  // ============================================
+  const DEFAULT_DATA = {
+    produk: [
+      { img: "https://lh3.googleusercontent.com/d/12rP8ydw6zTjrycsE9VQBv4AmJg6cEwvM", nama: "Cushion Bot (Vinyl Biru)", desc: "Empuk, kalis air untuk kabin bot." },
+      { img: "https://lh3.googleusercontent.com/d/1qAC3HpgfdvNfbM_eKK2jTlfpzrh1bdUA", nama: "Bot Quilted (Hitam)", desc: "Jahitan diamond quilted premium." },
+      { img: "https://lh3.googleusercontent.com/d/1q1_HLO-LDFIU4NFJ81s1TUr4lfT_6tAq", nama: "Seat Cover (Hitam)", desc: "Reka moden MPV & SUV." },
+      { img: "https://lh3.googleusercontent.com/d/1uvjW2UDh5mupP8_xKvmSKI2o3n-BtMs4", nama: "Seat Cover (Hitam 2)", desc: "Jahitan quilted, selesa." },
+      { img: "https://lh3.googleusercontent.com/d/14-vPBLhu8HADVwT_RiTnh9X9eNBaSIdL", nama: "Seat Cover (Coklat)", desc: "Kulit PVC jahitan quilted." },
+      { img: "https://lh3.googleusercontent.com/d/14IPne7DyrGKjKXlP_TFlJDb2OpT2DYGA", nama: "Langsir Kabin", desc: "Langsir tebal custom." }
+    ],
+    galeri: [
+      "https://lh3.googleusercontent.com/d/12rP8ydw6zTjrycsE9VQBv4AmJg6cEwvM",
+      "https://lh3.googleusercontent.com/d/1qAC3HpgfdvNfbM_eKK2jTlfpzrh1bdUA",
+      "https://lh3.googleusercontent.com/d/1q1_HLO-LDFIU4NFJ81s1TUr4lfT_6tAq",
+      "https://lh3.googleusercontent.com/d/1uvjW2UDh5mupP8_xKvmSKI2o3n-BtMs4",
+      "https://lh3.googleusercontent.com/d/14-vPBLhu8HADVwT_RiTnh9X9eNBaSIdL",
+      "https://lh3.googleusercontent.com/d/14IPne7DyrGKjKXlP_TFlJDb2OpT2DYGA",
+      "https://lh3.googleusercontent.com/d/1zHMkzXKTsgBZjtUMF0ISoB5Uah4lezAM",
+      "https://lh3.googleusercontent.com/d/1ymf7aAMUpHiqNpHwK6tiOXTLc9opa_CM",
+      "https://lh3.googleusercontent.com/d/1-HWSONp0KIpyODSJZeQPQ7tu6-m7yj2I",
+      "https://lh3.googleusercontent.com/d/1KRa5txcN2ab9LBM3WH1R4CNibT9GnkV9",
+      "https://lh3.googleusercontent.com/d/1ics8lZDzKb-bZkhRqpcNakFNHCKR21yF",
+      "https://lh3.googleusercontent.com/d/1o8-yTdEV0LdWlZkpd9ob_3apLE1-tGqt"
+    ],
+    info: {
+      alamat: "Blok E Lot 2B Tingkat Bawah, Bandar Leila, Central Cushion, Jalan Leila, Pusat Bandar Sandakan, 90009 Sandakan, Sabah",
+      waktu: "Setiap Hari<br>8:00 pagi – 4:00 petang",
+      telefon: "011-2527 8802",
+      wa: "601125278802"
     }
+  };
+
+  // ============================================
+  // 2. LOAD DATA (dengan semakan)
+  // ============================================
+  let DATA;
+  try {
+    const raw = localStorage.getItem('centralCushionData');
+    const parsed = raw ? JSON.parse(raw) : null;
+    const valid = parsed &&
+      Array.isArray(parsed.produk) && parsed.produk.length > 0 &&
+      parsed.produk.every(p => p && p.img && p.nama) &&
+      Array.isArray(parsed.galeri) && parsed.galeri.length > 0 &&
+      parsed.info && parsed.info.wa;
+    DATA = valid ? parsed : JSON.parse(JSON.stringify(DEFAULT_DATA));
+  } catch(e) {
+    DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
   }
 
-  document.querySelectorAll('.wa-link').forEach(a => {
-    // Kekalkan href untuk fallback, tapi intercept klik untuk paksa buka
-    a.addEventListener('click', function(e){
-      e.preventDefault();
-      const url = this.getAttribute('href');
-      openWA(url);
-    });
-  });
-
-  // ==== HEADER SCROLL ====
-  const header = document.getElementById('header');
-  window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 40));
-
-  // ==== CURSOR GLOW (desktop sahaja) ====
-  const glow = document.getElementById('cursorGlow');
-  if (window.matchMedia('(pointer:fine)').matches) {
-    window.addEventListener('mousemove', e => {
-      glow.style.transform = `translate(${e.clientX - 200}px, ${e.clientY - 200}px)`;
-    });
-  } else {
-    glow.style.display = 'none';
+  // ============================================
+  // 3. RENDER FUNCTIONS
+  // ============================================
+  function renderProduk(){
+    const track = document.getElementById('track');
+    if (!track) return;
+    track.innerHTML = DATA.produk.map(p => `
+      <div class="carousel-item">
+        <img src="${p.img}" alt="${p.nama}" onerror="this.onerror=null;this.src='https://placehold.co/600x700/1e3a8a/60a5fa?text=Gambar+Tiada'">
+        <div class="carousel-caption">
+          <h4>${p.nama}</h4>
+          <p>${p.desc}</p>
+          <a href="https://wa.me/${DATA.info.wa}?text=Saya%20nak%20tanya%20${encodeURIComponent(p.nama)}" target="_blank" rel="noopener">Tanya Harga</a>
+        </div>
+      </div>
+    `).join('');
+    updateCarouselBtns();
   }
 
-  // ==== SCROLL REVEAL ====
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (en.isIntersecting) { en.target.classList.add('active'); obs.unobserve(en.target); }
+  function renderGaleri(){
+    const g = document.getElementById('gallery');
+    if (!g) return;
+    g.innerHTML = DATA.galeri.map(src => `<img src="${src}" alt="Galeri" onerror="this.onerror=null;this.src='https://placehold.co/600x450/1e3a8a/60a5fa?text=Gambar+Tiada'">`).join('');
+    const imgs = Array.from(g.querySelectorAll('img'));
+    imgs.forEach((img, i) => {
+      img.addEventListener('click', () => openLightbox(i));
     });
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    window._galleryImgs = imgs;
+  }
 
-  // ==== CAROUSEL ====
+  function renderInfo(){
+    const a = document.getElementById('contactAddr');
+    const h = document.getElementById('contactHours');
+    const p = document.getElementById('contactPhone');
+    if (a) a.textContent = DATA.info.alamat;
+    if (h) h.innerHTML = DATA.info.waktu;
+    if (p) p.textContent = DATA.info.telefon;
+  }
+
+  function saveData(){
+    localStorage.setItem('centralCushionData', JSON.stringify(DATA));
+    showToast('✓ Disimpan!');
+    renderProduk();
+    renderGaleri();
+    renderInfo();
+  }
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // ============================================
+  // 4. CAROUSEL
+  // ============================================
   const track = document.getElementById('track');
   const prevBtn = document.getElementById('prevBtn');
   const nextBtn = document.getElementById('nextBtn');
   const scrollAmt = 320;
 
   function updateCarouselBtns(){
+    if (!track || !prevBtn || !nextBtn) return;
     const maxScroll = track.scrollWidth - track.clientWidth;
     prevBtn.style.opacity = track.scrollLeft <= 5 ? '0.4' : '1';
     nextBtn.style.opacity = track.scrollLeft >= maxScroll - 5 ? '0.4' : '1';
   }
-  prevBtn.addEventListener('click', () => {
-    track.scrollBy({ left: -scrollAmt, behavior:'smooth' });
+  if (prevBtn) prevBtn.addEventListener('click', () => {
+    if (track) track.scrollBy({ left: -scrollAmt, behavior:'smooth' });
     setTimeout(updateCarouselBtns, 400);
   });
-  nextBtn.addEventListener('click', () => {
-    track.scrollBy({ left: scrollAmt, behavior:'smooth' });
+  if (nextBtn) nextBtn.addEventListener('click', () => {
+    if (track) track.scrollBy({ left: scrollAmt, behavior:'smooth' });
     setTimeout(updateCarouselBtns, 400);
   });
-  track.addEventListener('scroll', updateCarouselBtns);
-  updateCarouselBtns();
+  if (track) track.addEventListener('scroll', updateCarouselBtns);
 
-  // ==== LIGHTBOX ====
-  const galleryImgs = Array.from(document.querySelectorAll('#gallery img'));
+  // ============================================
+  // 5. LIGHTBOX
+  // ============================================
   const lightbox = document.getElementById('lightbox');
   const lbImg = document.getElementById('lbImg');
   const lbClose = document.getElementById('lbClose');
@@ -581,30 +707,204 @@
   let idx = 0;
 
   function openLightbox(i){
+    if (!window._galleryImgs || !window._galleryImgs[i]) return;
     idx = i;
-    lbImg.src = galleryImgs[idx].src;
+    lbImg.src = window._galleryImgs[idx].src;
     lightbox.classList.add('open');
   }
-  galleryImgs.forEach((img, i) => {
-    img.addEventListener('click', () => openLightbox(i));
-    img.style.cursor = 'pointer';
+  if (lbClose) lbClose.addEventListener('click', () => lightbox.classList.remove('open'));
+  if (lbPrev) lbPrev.addEventListener('click', () => {
+    if (!window._galleryImgs) return;
+    idx = (idx - 1 + window._galleryImgs.length) % window._galleryImgs.length;
+    lbImg.src = window._galleryImgs[idx].src;
   });
-  lbClose.addEventListener('click', () => lightbox.classList.remove('open'));
-  lbPrev.addEventListener('click', () => {
-    idx = (idx - 1 + galleryImgs.length) % galleryImgs.length;
-    lbImg.src = galleryImgs[idx].src;
+  if (lbNext) lbNext.addEventListener('click', () => {
+    if (!window._galleryImgs) return;
+    idx = (idx + 1) % window._galleryImgs.length;
+    lbImg.src = window._galleryImgs[idx].src;
   });
-  lbNext.addEventListener('click', () => {
-    idx = (idx + 1) % galleryImgs.length;
-    lbImg.src = galleryImgs[idx].src;
-  });
-  lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+  if (lightbox) lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.classList.remove('open'); });
   document.addEventListener('keydown', e => {
-    if (!lightbox.classList.contains('open')) return;
+    if (!lightbox || !lightbox.classList.contains('open')) return;
     if (e.key === 'Escape') lightbox.classList.remove('open');
-    if (e.key === 'ArrowLeft') lbPrev.click();
-    if (e.key === 'ArrowRight') lbNext.click();
+    if (e.key === 'ArrowLeft' && lbPrev) lbPrev.click();
+    if (e.key === 'ArrowRight' && lbNext) lbNext.click();
   });
+
+  // ============================================
+  // 6. HEADER + CURSOR + REVEAL
+  // ============================================
+  const header = document.getElementById('header');
+  window.addEventListener('scroll', () => header && header.classList.toggle('scrolled', window.scrollY > 40));
+
+  const glow = document.getElementById('cursorGlow');
+  if (glow && window.matchMedia('(pointer:fine)').matches) {
+    window.addEventListener('mousemove', e => {
+      glow.style.transform = `translate(${e.clientX - 200}px, ${e.clientY - 200}px)`;
+    });
+  } else if (glow) {
+    glow.style.display = 'none';
+  }
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('active'); obs.unobserve(en.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  // ============================================
+  // 7. ADMIN PANEL
+  // ============================================
+  const adminPanel = document.getElementById('adminPanel');
+  const adminBody = document.getElementById('adminBody');
+  const adminFab = document.getElementById('adminFab');
+  const adminClose = document.getElementById('adminClose');
+  const logoTrigger = document.getElementById('logoTrigger');
+  let activeTab = 'produk';
+
+  function openAdmin(){
+    if (!adminPanel) return;
+    adminPanel.classList.add('open');
+    if (adminFab) adminFab.classList.add('show');
+    renderAdmin();
+  }
+  function closeAdmin(){
+    if (adminPanel) adminPanel.classList.remove('open');
+  }
+
+  if (adminClose) adminClose.addEventListener('click', closeAdmin);
+  if (adminFab) adminFab.addEventListener('click', openAdmin);
+
+  document.querySelectorAll('.admin-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeTab = tab.dataset.tab;
+      renderAdmin();
+    });
+  });
+
+  function renderAdmin(){
+    if (activeTab === 'produk') renderAdminProduk();
+    else if (activeTab === 'galeri') renderAdminGaleri();
+    else renderAdminInfo();
+  }
+
+  function renderAdminProduk(){
+    adminBody.innerHTML = `
+      <div class="admin-note">💡 Edit produk atau tambah baru. Klik "Simpan Semua" untuk kekalkan.</div>
+      ${DATA.produk.map((p, i) => `
+        <div class="admin-item">
+          <h5>Produk #${i+1}</h5>
+          <div class="admin-field">
+            <label>URL Gambar</label>
+            <input type="text" value="${p.img}" onchange="DATA.produk[${i}].img = this.value">
+          </div>
+          <div class="admin-field">
+            <label>Nama Produk</label>
+            <input type="text" value="${p.nama}" onchange="DATA.produk[${i}].nama = this.value">
+          </div>
+          <div class="admin-field">
+            <label>Penerangan</label>
+            <textarea onchange="DATA.produk[${i}].desc = this.value">${p.desc}</textarea>
+          </div>
+          <button class="admin-btn danger" onclick="deleteProduk(${i})">🗑️ Padam Produk</button>
+        </div>
+      `).join('')}
+      <button class="admin-btn add" onclick="addProduk()">➕ Tambah Produk</button>
+      <button class="admin-btn save" onclick="saveData()">💾 Simpan Semua</button>
+      <button class="admin-btn danger" onclick="resetData()">🔄 Reset ke Data Asal</button>
+    `;
+  }
+
+  function renderAdminGaleri(){
+    adminBody.innerHTML = `
+      <div class="admin-note">💡 Tambah atau padam gambar galeri.</div>
+      ${DATA.galeri.map((src, i) => `
+        <div class="admin-item">
+          <h5>Gambar #${i+1}</h5>
+          <div class="admin-field">
+            <label>URL Gambar</label>
+            <input type="text" value="${src}" onchange="DATA.galeri[${i}] = this.value">
+          </div>
+          <button class="admin-btn danger" onclick="deleteGaleri(${i})">🗑️ Padam</button>
+        </div>
+      `).join('')}
+      <button class="admin-btn add" onclick="addGaleri()">➕ Tambah Gambar</button>
+      <button class="admin-btn save" onclick="saveData()">💾 Simpan Semua</button>
+      <button class="admin-btn danger" onclick="resetData()">🔄 Reset ke Data Asal</button>
+    `;
+  }
+
+  function renderAdminInfo(){
+    adminBody.innerHTML = `
+      <div class="admin-note">💡 Edit maklumat kedai. Klik "Simpan" untuk kekalkan.</div>
+      <div class="admin-field">
+        <label>Alamat</label>
+        <textarea onchange="DATA.info.alamat = this.value">${DATA.info.alamat}</textarea>
+      </div>
+      <div class="admin-field">
+        <label>Waktu Operasi (boleh guna &lt;br&gt;)</label>
+        <textarea onchange="DATA.info.waktu = this.value">${DATA.info.waktu}</textarea>
+      </div>
+      <div class="admin-field">
+        <label>Telefon (paparan)</label>
+        <input type="text" value="${DATA.info.telefon}" onchange="DATA.info.telefon = this.value">
+      </div>
+      <div class="admin-field">
+        <label>Nombor WhatsApp (tanpa + / sengkang)</label>
+        <input type="text" value="${DATA.info.wa}" onchange="DATA.info.wa = this.value">
+      </div>
+      <button class="admin-btn save" onclick="saveData()">💾 Simpan</button>
+      <button class="admin-btn danger" onclick="resetData()">🔄 Reset ke Data Asal</button>
+    `;
+  }
+
+  window.addProduk = function(){
+    DATA.produk.push({ img: "https://placehold.co/600x700/1e3a8a/ffffff?text=Produk+Baru", nama: "Produk Baru", desc: "Penerangan produk." });
+    renderAdmin();
+  };
+  window.deleteProduk = function(i){
+    if (confirm('Padam produk ini?')) { DATA.produk.splice(i, 1); renderAdmin(); }
+  };
+  window.addGaleri = function(){
+    DATA.galeri.push("https://placehold.co/600x450/1e3a8a/ffffff?text=Gambar+Baru");
+    renderAdmin();
+  };
+  window.deleteGaleri = function(i){
+    if (confirm('Padam gambar ini?')) { DATA.galeri.splice(i, 1); renderAdmin(); }
+  };
+  window.resetData = function(){
+    if (confirm('Reset semua data ke asal?')) {
+      DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      localStorage.removeItem('centralCushionData');
+      saveData();
+      renderAdmin();
+    }
+  };
+
+  // ============================================
+  // 8. RENDER SEMUA + ADMIN TRIGGER (di hujung)
+  // ============================================
+  renderProduk();
+  renderGaleri();
+  renderInfo();
+
+  // Trigger admin SELEPAS semua fungsi wujud
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.shiftKey && e.key === 'A') { e.preventDefault(); openAdmin(); }
+  });
+  if (window.location.search.includes('admin=1')) openAdmin();
+
+  let pressTimer;
+  if (logoTrigger) {
+    logoTrigger.addEventListener('mousedown', () => { pressTimer = setTimeout(openAdmin, 2000); });
+    logoTrigger.addEventListener('mouseup', () => clearTimeout(pressTimer));
+    logoTrigger.addEventListener('mouseleave', () => clearTimeout(pressTimer));
+    logoTrigger.addEventListener('touchstart', () => { pressTimer = setTimeout(openAdmin, 2000); });
+    logoTrigger.addEventListener('touchend', () => clearTimeout(pressTimer));
+  }
 </script>
 
 </body>
