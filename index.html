@@ -319,6 +319,43 @@
     display:flex; align-items:center; justify-content:center;
   }
   .admin-close:hover{ background:rgba(255,80,80,.4); }
+
+  /* LOGIN SCREEN */
+  .admin-login{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:30px; text-align:center;
+  }
+  .admin-login .lock{
+    width:80px; height:80px; border-radius:50%;
+    background:rgba(240,192,64,.15); border:1px solid rgba(240,192,64,.4);
+    display:flex; align-items:center; justify-content:center;
+    font-size:2.2rem; margin-bottom:20px;
+  }
+  .admin-login h4{ font-size:1.2rem; margin-bottom:8px; }
+  .admin-login p{ font-size:.85rem; color:var(--muted); margin-bottom:24px; }
+  .pin-input{
+    width:180px; padding:14px 20px; border-radius:14px;
+    background:rgba(255,255,255,.1); border:1px solid var(--glass-border);
+    color:#fff; font-size:1.4rem; text-align:center; letter-spacing:12px;
+    font-weight:700; margin-bottom:16px;
+  }
+  .pin-input:focus{ outline:none; border-color:#60a5fa; background:rgba(255,255,255,.16); }
+  .pin-error{
+    color:#ff8a8a; font-size:.82rem; margin-bottom:12px; min-height:20px;
+  }
+  .pin-btn{
+    width:180px; padding:12px; border-radius:12px; border:none; cursor:pointer;
+    font-weight:700; font-size:.92rem; transition:.25s;
+    background:linear-gradient(135deg,#93c5fd,#60a5fa); color:#04121f;
+    box-shadow:0 8px 20px rgba(96,165,250,.4);
+  }
+  .pin-btn:hover{ transform:translateY(-2px); }
+  .pin-btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+
+  .admin-body{ flex:1; overflow-y:auto; padding:20px 22px; }
+  .admin-body::-webkit-scrollbar{ width:6px; }
+  .admin-body::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.2); border-radius:3px; }
+
   .admin-tabs{
     display:flex; gap:6px; padding:12px 22px; border-bottom:1px solid var(--glass-border);
     overflow-x:auto; scrollbar-width:none;
@@ -330,9 +367,6 @@
     white-space:nowrap; transition:.25s;
   }
   .admin-tab.active{ background:linear-gradient(135deg,#93c5fd,#60a5fa); color:#04121f; }
-  .admin-body{ flex:1; overflow-y:auto; padding:20px 22px; }
-  .admin-body::-webkit-scrollbar{ width:6px; }
-  .admin-body::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.2); border-radius:3px; }
 
   .admin-field{ margin-bottom:16px; }
   .admin-field label{
@@ -375,12 +409,6 @@
     background:rgba(255,255,255,.06); border:1px solid var(--glass-border);
   }
   .admin-item h5{ font-size:.9rem; margin-bottom:8px; color:#93c5fd; }
-  .admin-item .del{
-    padding:6px 12px; border-radius:8px; font-size:.78rem;
-    background:rgba(255,80,80,.15); color:#ff8a8a; border:1px solid rgba(255,80,80,.35);
-    cursor:pointer;
-  }
-  .admin-item .del:hover{ background:rgba(255,80,80,.3); }
 
   .admin-note{
     padding:10px 14px; border-radius:10px; font-size:.78rem;
@@ -543,17 +571,13 @@
 
 <button class="admin-fab" id="adminFab" title="Panel Admin">⚙️</button>
 
+<!-- ADMIN PANEL -->
 <div class="admin-panel" id="adminPanel">
   <div class="admin-head">
     <h3>⚙️ Panel Admin</h3>
     <button class="admin-close" id="adminClose">✕</button>
   </div>
-  <div class="admin-tabs">
-    <button class="admin-tab active" data-tab="produk">Produk</button>
-    <button class="admin-tab" data-tab="galeri">Galeri</button>
-    <button class="admin-tab" data-tab="info">Info Kedai</button>
-  </div>
-  <div class="admin-body" id="adminBody"></div>
+  <div id="adminContent"></div>
 </div>
 
 <div class="lightbox" id="lightbox">
@@ -567,7 +591,7 @@
 
 <script>
   // ============================================
-  // 1. DATA AWAL
+  // 1. DATA
   // ============================================
   const DEFAULT_DATA = {
     produk: [
@@ -600,25 +624,34 @@
     }
   };
 
-  // ============================================
-  // 2. LOAD DATA (dengan semakan)
-  // ============================================
   let DATA;
   try {
     const raw = localStorage.getItem('centralCushionData');
     const parsed = raw ? JSON.parse(raw) : null;
-    const valid = parsed &&
-      Array.isArray(parsed.produk) && parsed.produk.length > 0 &&
+    const valid = parsed && Array.isArray(parsed.produk) && parsed.produk.length > 0 &&
       parsed.produk.every(p => p && p.img && p.nama) &&
-      Array.isArray(parsed.galeri) && parsed.galeri.length > 0 &&
-      parsed.info && parsed.info.wa;
+      Array.isArray(parsed.galeri) && parsed.galeri.length > 0 && parsed.info && parsed.info.wa;
     DATA = valid ? parsed : JSON.parse(JSON.stringify(DEFAULT_DATA));
-  } catch(e) {
-    DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
-  }
+  } catch(e) { DATA = JSON.parse(JSON.stringify(DEFAULT_DATA)); }
 
   // ============================================
-  // 3. RENDER FUNCTIONS
+  // 2. SECURITY — PIN + LOCKOUT
+  // ============================================
+  const SECURITY = {
+    getPin(){ return localStorage.getItem('cc_admin_pin') || '1234'; },
+    setPin(p){ localStorage.setItem('cc_admin_pin', p); },
+    isLoggedIn(){ return sessionStorage.getItem('cc_admin_session') === 'yes'; },
+    login(){ sessionStorage.setItem('cc_admin_session', 'yes'); },
+    logout(){ sessionStorage.removeItem('cc_admin_session'); },
+    // Lockout
+    getAttempts(){ return parseInt(localStorage.getItem('cc_attempts') || '0'); },
+    setAttempts(n){ localStorage.setItem('cc_attempts', n); },
+    getLockUntil(){ return parseInt(localStorage.getItem('cc_lock_until') || '0'); },
+    setLockUntil(t){ localStorage.setItem('cc_lock_until', t); }
+  };
+
+  // ============================================
+  // 3. RENDER
   // ============================================
   function renderProduk(){
     const track = document.getElementById('track');
@@ -641,9 +674,7 @@
     if (!g) return;
     g.innerHTML = DATA.galeri.map(src => `<img src="${src}" alt="Galeri" onerror="this.onerror=null;this.src='https://placehold.co/600x450/1e3a8a/60a5fa?text=Gambar+Tiada'">`).join('');
     const imgs = Array.from(g.querySelectorAll('img'));
-    imgs.forEach((img, i) => {
-      img.addEventListener('click', () => openLightbox(i));
-    });
+    imgs.forEach((img, i) => img.addEventListener('click', () => openLightbox(i)));
     window._galleryImgs = imgs;
   }
 
@@ -659,9 +690,7 @@
   function saveData(){
     localStorage.setItem('centralCushionData', JSON.stringify(DATA));
     showToast('✓ Disimpan!');
-    renderProduk();
-    renderGaleri();
-    renderInfo();
+    renderProduk(); renderGaleri(); renderInfo();
   }
 
   function showToast(msg){
@@ -673,7 +702,7 @@
   }
 
   // ============================================
-  // 4. CAROUSEL
+  // 4. CAROUSEL & LIGHTBOX
   // ============================================
   const track = document.getElementById('track');
   const prevBtn = document.getElementById('prevBtn');
@@ -686,19 +715,10 @@
     prevBtn.style.opacity = track.scrollLeft <= 5 ? '0.4' : '1';
     nextBtn.style.opacity = track.scrollLeft >= maxScroll - 5 ? '0.4' : '1';
   }
-  if (prevBtn) prevBtn.addEventListener('click', () => {
-    if (track) track.scrollBy({ left: -scrollAmt, behavior:'smooth' });
-    setTimeout(updateCarouselBtns, 400);
-  });
-  if (nextBtn) nextBtn.addEventListener('click', () => {
-    if (track) track.scrollBy({ left: scrollAmt, behavior:'smooth' });
-    setTimeout(updateCarouselBtns, 400);
-  });
+  if (prevBtn) prevBtn.addEventListener('click', () => { if (track) track.scrollBy({ left: -scrollAmt, behavior:'smooth' }); setTimeout(updateCarouselBtns, 400); });
+  if (nextBtn) nextBtn.addEventListener('click', () => { if (track) track.scrollBy({ left: scrollAmt, behavior:'smooth' }); setTimeout(updateCarouselBtns, 400); });
   if (track) track.addEventListener('scroll', updateCarouselBtns);
 
-  // ============================================
-  // 5. LIGHTBOX
-  // ============================================
   const lightbox = document.getElementById('lightbox');
   const lbImg = document.getElementById('lbImg');
   const lbClose = document.getElementById('lbClose');
@@ -708,21 +728,11 @@
 
   function openLightbox(i){
     if (!window._galleryImgs || !window._galleryImgs[i]) return;
-    idx = i;
-    lbImg.src = window._galleryImgs[idx].src;
-    lightbox.classList.add('open');
+    idx = i; lbImg.src = window._galleryImgs[idx].src; lightbox.classList.add('open');
   }
   if (lbClose) lbClose.addEventListener('click', () => lightbox.classList.remove('open'));
-  if (lbPrev) lbPrev.addEventListener('click', () => {
-    if (!window._galleryImgs) return;
-    idx = (idx - 1 + window._galleryImgs.length) % window._galleryImgs.length;
-    lbImg.src = window._galleryImgs[idx].src;
-  });
-  if (lbNext) lbNext.addEventListener('click', () => {
-    if (!window._galleryImgs) return;
-    idx = (idx + 1) % window._galleryImgs.length;
-    lbImg.src = window._galleryImgs[idx].src;
-  });
+  if (lbPrev) lbPrev.addEventListener('click', () => { if (!window._galleryImgs) return; idx = (idx - 1 + window._galleryImgs.length) % window._galleryImgs.length; lbImg.src = window._galleryImgs[idx].src; });
+  if (lbNext) lbNext.addEventListener('click', () => { if (!window._galleryImgs) return; idx = (idx + 1) % window._galleryImgs.length; lbImg.src = window._galleryImgs[idx].src; });
   if (lightbox) lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.classList.remove('open'); });
   document.addEventListener('keydown', e => {
     if (!lightbox || !lightbox.classList.contains('open')) return;
@@ -732,32 +742,26 @@
   });
 
   // ============================================
-  // 6. HEADER + CURSOR + REVEAL
+  // 5. UI EFFECTS
   // ============================================
   const header = document.getElementById('header');
   window.addEventListener('scroll', () => header && header.classList.toggle('scrolled', window.scrollY > 40));
 
   const glow = document.getElementById('cursorGlow');
   if (glow && window.matchMedia('(pointer:fine)').matches) {
-    window.addEventListener('mousemove', e => {
-      glow.style.transform = `translate(${e.clientX - 200}px, ${e.clientY - 200}px)`;
-    });
-  } else if (glow) {
-    glow.style.display = 'none';
-  }
+    window.addEventListener('mousemove', e => glow.style.transform = `translate(${e.clientX - 200}px, ${e.clientY - 200}px)`);
+  } else if (glow) glow.style.display = 'none';
 
   const obs = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (en.isIntersecting) { en.target.classList.add('active'); obs.unobserve(en.target); }
-    });
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('active'); obs.unobserve(en.target); } });
   }, { threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 
   // ============================================
-  // 7. ADMIN PANEL
+  // 6. ADMIN PANEL + SECURITY
   // ============================================
   const adminPanel = document.getElementById('adminPanel');
-  const adminBody = document.getElementById('adminBody');
+  const adminContent = document.getElementById('adminContent');
   const adminFab = document.getElementById('adminFab');
   const adminClose = document.getElementById('adminClose');
   const logoTrigger = document.getElementById('logoTrigger');
@@ -767,32 +771,89 @@
     if (!adminPanel) return;
     adminPanel.classList.add('open');
     if (adminFab) adminFab.classList.add('show');
-    renderAdmin();
+    if (SECURITY.isLoggedIn()) renderAdminUI();
+    else renderLogin();
   }
-  function closeAdmin(){
-    if (adminPanel) adminPanel.classList.remove('open');
-  }
+  function closeAdmin(){ if (adminPanel) adminPanel.classList.remove('open'); }
 
   if (adminClose) adminClose.addEventListener('click', closeAdmin);
   if (adminFab) adminFab.addEventListener('click', openAdmin);
 
-  document.querySelectorAll('.admin-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      activeTab = tab.dataset.tab;
-      renderAdmin();
-    });
-  });
+  // LOGIN SCREEN
+  function renderLogin(){
+    const lockUntil = SECURITY.getLockUntil();
+    const now = Date.now();
+    const locked = lockUntil > now;
+    const remaining = locked ? Math.ceil((lockUntil - now) / 1000) : 0;
 
-  function renderAdmin(){
+    adminContent.innerHTML = `
+      <div class="admin-login">
+        <div class="lock">🔐</div>
+        <h4>Log Masuk Admin</h4>
+        <p>Masukkan PIN untuk akses panel admin.</p>
+        <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off">
+        <div class="pin-error" id="pinError">${locked ? `Terkunci. Cuba lagi dalam ${remaining}s` : ''}</div>
+        <button class="pin-btn" id="pinBtn" ${locked ? 'disabled' : ''}>Log Masuk</button>
+      </div>
+    `;
+
+    const pinInput = document.getElementById('pinInput');
+    const pinBtn = document.getElementById('pinBtn');
+    const pinError = document.getElementById('pinError');
+
+    function attempt(){
+      const val = pinInput.value.trim();
+      if (!val) return;
+      if (locked) return;
+      if (val === SECURITY.getPin()){
+        SECURITY.login();
+        SECURITY.setAttempts(0);
+        renderAdminUI();
+      } else {
+        const attempts = SECURITY.getAttempts() + 1;
+        SECURITY.setAttempts(attempts);
+        pinInput.value = '';
+        if (attempts >= 3){
+          SECURITY.setLockUntil(Date.now() + 30000);
+          SECURITY.setAttempts(0);
+          pinError.textContent = 'Terlalu banyak cubaan. Tunggu 30s.';
+          pinBtn.disabled = true;
+          setTimeout(() => renderLogin(), 1000);
+        } else {
+          pinError.textContent = `PIN salah. ${3 - attempts} cubaan lagi.`;
+        }
+      }
+    }
+    pinBtn.addEventListener('click', attempt);
+    pinInput.addEventListener('keydown', e => { if (e.key === 'Enter') attempt(); });
+    pinInput.focus();
+  }
+
+  function renderAdminUI(){
+    adminContent.innerHTML = `
+      <div class="admin-tabs">
+        <button class="admin-tab ${activeTab==='produk'?'active':''}" data-tab="produk">Produk</button>
+        <button class="admin-tab ${activeTab==='galeri'?'active':''}" data-tab="galeri">Galeri</button>
+        <button class="admin-tab ${activeTab==='info'?'active':''}" data-tab="info">Info Kedai</button>
+        <button class="admin-tab ${activeTab==='security'?'active':''}" data-tab="security">🔒 Keselamatan</button>
+      </div>
+      <div class="admin-body" id="adminBody"></div>
+    `;
+    document.querySelectorAll('.admin-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeTab = tab.dataset.tab;
+        renderAdminUI();
+      });
+    });
     if (activeTab === 'produk') renderAdminProduk();
     else if (activeTab === 'galeri') renderAdminGaleri();
-    else renderAdminInfo();
+    else if (activeTab === 'info') renderAdminInfo();
+    else renderAdminSecurity();
   }
 
   function renderAdminProduk(){
-    adminBody.innerHTML = `
+    const body = document.getElementById('adminBody');
+    body.innerHTML = `
       <div class="admin-note">💡 Edit produk atau tambah baru. Klik "Simpan Semua" untuk kekalkan.</div>
       ${DATA.produk.map((p, i) => `
         <div class="admin-item">
@@ -814,12 +875,12 @@
       `).join('')}
       <button class="admin-btn add" onclick="addProduk()">➕ Tambah Produk</button>
       <button class="admin-btn save" onclick="saveData()">💾 Simpan Semua</button>
-      <button class="admin-btn danger" onclick="resetData()">🔄 Reset ke Data Asal</button>
     `;
   }
 
   function renderAdminGaleri(){
-    adminBody.innerHTML = `
+    const body = document.getElementById('adminBody');
+    body.innerHTML = `
       <div class="admin-note">💡 Tambah atau padam gambar galeri.</div>
       ${DATA.galeri.map((src, i) => `
         <div class="admin-item">
@@ -833,12 +894,12 @@
       `).join('')}
       <button class="admin-btn add" onclick="addGaleri()">➕ Tambah Gambar</button>
       <button class="admin-btn save" onclick="saveData()">💾 Simpan Semua</button>
-      <button class="admin-btn danger" onclick="resetData()">🔄 Reset ke Data Asal</button>
     `;
   }
 
   function renderAdminInfo(){
-    adminBody.innerHTML = `
+    const body = document.getElementById('adminBody');
+    body.innerHTML = `
       <div class="admin-note">💡 Edit maklumat kedai. Klik "Simpan" untuk kekalkan.</div>
       <div class="admin-field">
         <label>Alamat</label>
@@ -857,41 +918,78 @@
         <input type="text" value="${DATA.info.wa}" onchange="DATA.info.wa = this.value">
       </div>
       <button class="admin-btn save" onclick="saveData()">💾 Simpan</button>
-      <button class="admin-btn danger" onclick="resetData()">🔄 Reset ke Data Asal</button>
     `;
   }
 
+  function renderAdminSecurity(){
+    const body = document.getElementById('adminBody');
+    body.innerHTML = `
+      <div class="admin-note">🔒 Tukar PIN admin. Default PIN: 1234. Selepas tukar, jangan lupa!</div>
+      <div class="admin-field">
+        <label>PIN Semasa</label>
+        <input type="password" id="oldPin" placeholder="Masukkan PIN semasa" autocomplete="off">
+      </div>
+      <div class="admin-field">
+        <label>PIN Baru (4–6 digit)</label>
+        <input type="password" id="newPin" placeholder="PIN baru" maxlength="6" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="admin-field">
+        <label>Sahkan PIN Baru</label>
+        <input type="password" id="confirmPin" placeholder="Ulang PIN baru" maxlength="6" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="pin-error" id="pinError" style="color:#ff8a8a;font-size:.82rem;margin-bottom:10px;min-height:20px;"></div>
+      <button class="admin-btn save" onclick="changePin()">🔑 Tukar PIN</button>
+      <button class="admin-btn danger" onclick="logoutAdmin()">🚪 Log Keluar</button>
+    `;
+  }
+
+  // ============================================
+  // 7. ADMIN ACTIONS
+  // ============================================
   window.addProduk = function(){
     DATA.produk.push({ img: "https://placehold.co/600x700/1e3a8a/ffffff?text=Produk+Baru", nama: "Produk Baru", desc: "Penerangan produk." });
-    renderAdmin();
+    renderAdminProduk();
   };
   window.deleteProduk = function(i){
-    if (confirm('Padam produk ini?')) { DATA.produk.splice(i, 1); renderAdmin(); }
+    if (confirm('Padam produk ini?')) { DATA.produk.splice(i, 1); renderAdminProduk(); }
   };
   window.addGaleri = function(){
     DATA.galeri.push("https://placehold.co/600x450/1e3a8a/ffffff?text=Gambar+Baru");
-    renderAdmin();
+    renderAdminGaleri();
   };
   window.deleteGaleri = function(i){
-    if (confirm('Padam gambar ini?')) { DATA.galeri.splice(i, 1); renderAdmin(); }
+    if (confirm('Padam gambar ini?')) { DATA.galeri.splice(i, 1); renderAdminGaleri(); }
   };
-  window.resetData = function(){
-    if (confirm('Reset semua data ke asal?')) {
-      DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      localStorage.removeItem('centralCushionData');
-      saveData();
-      renderAdmin();
+
+  window.changePin = function(){
+    const oldPin = document.getElementById('oldPin').value.trim();
+    const newPin = document.getElementById('newPin').value.trim();
+    const confirmPin = document.getElementById('confirmPin').value.trim();
+    const err = document.getElementById('pinError');
+
+    if (oldPin !== SECURITY.getPin()){ err.textContent = 'PIN semasa salah.'; return; }
+    if (!/^\d{4,6}$/.test(newPin)){ err.textContent = 'PIN baru mesti 4–6 digit nombor.'; return; }
+    if (newPin !== confirmPin){ err.textContent = 'PIN baru tidak sepadan.'; return; }
+    SECURITY.setPin(newPin);
+    err.style.color = '#2ee06f';
+    err.textContent = '✓ PIN berjaya ditukar!';
+    setTimeout(() => { renderAdminSecurity(); }, 1500);
+  };
+
+  window.logoutAdmin = function(){
+    if (confirm('Log keluar dari panel admin?')) {
+      SECURITY.logout();
+      renderLogin();
     }
   };
 
   // ============================================
-  // 8. RENDER SEMUA + ADMIN TRIGGER (di hujung)
+  // 8. RENDER ALL + TRIGGER
   // ============================================
   renderProduk();
   renderGaleri();
   renderInfo();
 
-  // Trigger admin SELEPAS semua fungsi wujud
   document.addEventListener('keydown', e => {
     if (e.ctrlKey && e.shiftKey && e.key === 'A') { e.preventDefault(); openAdmin(); }
   });
